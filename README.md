@@ -25,6 +25,31 @@ python backend\server.py
 http://127.0.0.1:8000
 ```
 
+## Загрузка на GitHub для проверки
+
+Вариант с автоматическим скриптом:
+
+```powershell
+.\publish_to_github.bat
+```
+
+Скрипт попросит войти в GitHub, создаст публичный репозиторий `chronomed` и загрузит код.
+
+Вариант вручную:
+
+```powershell
+gh auth login
+gh repo create chronomed --public --source . --remote origin --push
+```
+
+После загрузки отправьте преподавателю ссылку на репозиторий. Для проверки запуска достаточно:
+
+```powershell
+git clone REPO_URL
+cd chronomed
+python backend\server.py
+```
+
 ## Открыть в любой сети
 
 Чтобы приложение открывалось на любом компьютере из любой сети, его нужно разместить на публичном сервере. В проект добавлены `Dockerfile` и `render.yaml`, поэтому приложение можно деплоить на Docker-хостинг.
