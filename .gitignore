@@ -1,0 +1,7 @@
+backend/.runtime/
+backend/__pycache__/
+.claude/
+Python/
+*.db
+*.db-journal
+*.pyc

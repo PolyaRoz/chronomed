@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: chronomed
+    env: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: chronomed-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: CHRONOMED_DB
+        value: /data/chronomed.db

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ХроноМед</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="authRoot" class="auth-layout">
+        <div class="auth-copy">
+          <p class="eyebrow">ХроноМед</p>
+          <h1>Личный дневник здоровья</h1>
+          <p class="muted">Собирайте симптомы, лекарства и динамику между визитами к врачу.</p>
+        </div>
+
+        <section class="auth-card">
+          <div class="auth-tabs">
+            <button id="showRegister" class="auth-tab active" type="button">Регистрация</button>
+            <button id="showLogin" class="auth-tab" type="button">Вход</button>
+          </div>
+
+          <form id="registerForm" class="form-grid auth-form">
+            <div class="step active" data-step="1">
+              <div class="section-title">
+                <h2>Данные здоровья</h2>
+                <span>1 из 2</span>
+              </div>
+              <label>
+                Имя
+                <input name="name" autocomplete="name" required />
+              </label>
+              <label>
+                Основной диагноз
+                <input name="condition" required placeholder="Например: диабет 2 типа" />
+              </label>
+              <div class="range-row">
+                <label>
+                  Возраст
+                  <input name="age" type="number" min="1" max="120" required />
+                </label>
+                <label>
+                  Пол
+                  <select name="sex">
+                    <option value="">Не указывать</option>
+                    <option value="female">Женский</option>
+                    <option value="male">Мужской</option>
+                    <option value="other">Другой</option>
+                  </select>
+                </label>
+              </div>
+              <div class="range-row">
+                <label>
+                  Рост
+                  <input name="height_cm" type="number" min="40" max="260" />
+                </label>
+                <label>
+                  Вес
+                  <input name="weight_kg" type="number" min="1" max="300" step="0.1" />
+                </label>
+              </div>
+              <label>
+                Текущие лекарства
+                <textarea name="medications" rows="3" placeholder="Каждое лекарство с новой строки"></textarea>
+              </label>
+              <button id="nextRegisterStep" class="primary" type="button">Продолжить</button>
+            </div>
+
+            <div class="step" data-step="2">
+              <div class="section-title">
+                <h2>Аккаунт</h2>
+                <span>2 из 2</span>
+              </div>
+              <label>
+                Email
+                <input name="email" type="email" autocomplete="email" required />
+              </label>
+              <label>
+                Пароль
+                <input name="password" type="password" autocomplete="new-password" minlength="8" required />
+              </label>
+              <div class="range-row">
+                <label>
+                  Город
+                  <input name="city" autocomplete="address-level2" />
+                </label>
+                <label>
+                  Врач
+                  <input name="doctor_name" placeholder="Например: эндокринолог" />
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="prevRegisterStep" class="ghost" type="button">Назад</button>
+                <button class="primary" type="submit">Создать аккаунт</button>
+              </div>
+            </div>
+          </form>
+
+          <form id="loginForm" class="form-grid auth-form hidden">
+            <div class="section-title">
+              <h2>Вход</h2>
+              <span>Аккаунт</span>
+            </div>
+            <label>
+              Email
+              <input name="email" type="email" autocomplete="email" required />
+            </label>
+            <label>
+              Пароль
+              <input name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="primary" type="submit">Войти</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="appRoot" class="hidden">
+        <section class="topbar" aria-label="Сводка пациента">
+          <div>
+            <p class="eyebrow">ХроноМед</p>
+            <h1 id="patientName">Загрузка</h1>
+            <p id="patientMeta" class="muted">Профиль пациента</p>
+          </div>
+          <div class="top-actions">
+            <div class="status-pill" id="apiStatus">онлайн</div>
+            <button id="logoutButton" class="ghost icon-button" type="button" title="Выйти">⇥</button>
+          </div>
+        </section>
+
+        <nav class="tabs" aria-label="Разделы">
+          <button class="tab active" data-tab="dashboard" title="Сводка">⌂</button>
+          <button class="tab" data-tab="diary" title="Дневник">✎</button>
+          <button class="tab" data-tab="report" title="Отчет">▣</button>
+          <button class="tab" data-tab="profile" title="Профиль">⚙</button>
+        </nav>
+
+        <section id="dashboard" class="screen active">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Боль</span>
+              <strong id="avgPain">-</strong>
+            </article>
+            <article class="metric">
+              <span>Настроение</span>
+              <strong id="avgMood">-</strong>
+            </article>
+            <article class="metric">
+              <span>Энергия</span>
+              <strong id="avgEnergy">-</strong>
+            </article>
+            <article class="metric">
+              <span>Лекарства</span>
+              <strong id="adherence">-</strong>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Динамика</h2>
+              <span>14 дней</span>
+            </div>
+            <div id="timeline" class="timeline"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Сигналы</h2>
+              <span id="entryCount">0 записей</span>
+            </div>
+            <ul id="flags" class="flag-list"></ul>
+          </section>
+        </section>
+
+        <section id="diary" class="screen">
+          <form id="entryForm" class="panel form-grid">
+            <label>
+              Самочувствие
+              <textarea name="content" rows="4" required placeholder="Например: усталость после обеда, боль усилилась вечером"></textarea>
+            </label>
+
+            <div class="range-row">
+              <label>
+                Боль
+                <input name="pain_level" type="range" min="0" max="10" value="3" />
+                <output id="painOut">3</output>
+              </label>
+              <label>
+                Настроение
+                <input name="mood" type="range" min="1" max="5" value="4" />
+                <output id="moodOut">4</output>
+              </label>
+            </div>
+
+            <div class="range-row">
+              <label>
+                Энергия
+                <input name="energy" type="range" min="1" max="5" value="3" />
+                <output id="energyOut">3</output>
+              </label>
+              <label>
+                Сон
+                <input name="sleep_hours" type="number" min="0" max="24" step="0.5" value="7" />
+              </label>
+            </div>
+
+            <label>
+              Триггеры
+              <input name="triggers" type="text" placeholder="стресс, еда, нагрузка" />
+            </label>
+
+            <label class="check-row">
+              <input name="medication_taken" type="checkbox" checked />
+              Лекарства приняты
+            </label>
+
+            <button class="primary" type="submit">Сохранить запись</button>
+          </form>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Последние записи</h2>
+              <button id="clearDiary" class="ghost icon-button" type="button" title="Очистить записи">⌫</button>
+            </div>
+            <div id="entries" class="entry-list"></div>
+          </section>
+        </section>
+
+        <section id="report" class="screen">
+          <section class="panel report">
+            <div class="section-title">
+              <h2 id="reportTitle">Отчет для врача</h2>
+              <button id="refreshReport" class="ghost icon-button" type="button" title="Обновить">↻</button>
+            </div>
+            <div id="reportContent"></div>
+          </section>
+        </section>
+
+        <section id="profile" class="screen">
+          <form id="profileForm" class="panel form-grid">
+            <label>
+              Имя
+              <input name="name" required />
+            </label>
+            <label>
+              Диагноз
+              <input name="condition" required />
+            </label>
+            <div class="range-row">
+              <label>
+                Возраст
+                <input name="age" type="number" min="1" max="120" required />
+              </label>
+              <label>
+                Пол
+                <select name="sex">
+                  <option value="">Не указывать</option>
+                  <option value="female">Женский</option>
+                  <option value="male">Мужской</option>
+                  <option value="other">Другой</option>
+                </select>
+              </label>
+            </div>
+            <div class="range-row">
+              <label>
+                Рост
+                <input name="height_cm" type="number" min="40" max="260" />
+              </label>
+              <label>
+                Вес
+                <input name="weight_kg" type="number" min="1" max="300" step="0.1" />
+              </label>
+            </div>
+            <div class="range-row">
+              <label>
+                Город
+                <input name="city" />
+              </label>
+              <label>
+                Врач
+                <input name="doctor_name" />
+              </label>
+            </div>
+            <label>
+              Лекарства
+              <textarea name="medications" rows="4"></textarea>
+            </label>
+            <button class="primary" type="submit">Сохранить профиль</button>
+          </form>
+        </section>
+      </section>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
