@@ -2,6 +2,7 @@ backend/.runtime/
 backend/__pycache__/
 .claude/
 Python/
+.tools/
 *.db
 *.db-journal
 *.pyc

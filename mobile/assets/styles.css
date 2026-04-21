@@ -131,6 +131,7 @@ h1 {
   font-size: clamp(30px, 5vw, 54px);
   line-height: 1.02;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 h2 {
@@ -511,5 +512,13 @@ output {
 
   .metric strong {
     font-size: 28px;
+  }
+
+  .auth-copy h1 {
+    font-size: 28px;
+  }
+
+  .auth-card {
+    padding: 16px;
   }
 }
